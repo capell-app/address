@@ -24,10 +24,12 @@ it('opens site settings with a populated address selector', function (): void {
     require __DIR__ . '/../../workbench/routes/screenshot-fixtures.php';
     $response = $this->get(addressSuppressedCaptureUrl('site-settings-fields-where-address-data-is-injected'));
     $response->assertRedirect('/admin/sites/' . $site->getRouteKey() . '/edit');
+
     expect($site->fresh()->meta['address_id'])->toBeInt();
     $location = $response->baseResponse->headers->get('Location');
     throw_unless(is_string($location), RuntimeException::class, 'The address screenshot response did not redirect to a location.');
-    $this->get($location)->assertOk()->assertSee('address_id')->assertSee('Clerkenwell');
+    // Selected-option labels use address names.
+    $this->get($location)->assertOk()->assertSee('address_id')->assertSee('London studio');
 });
 
 function addressSuppressedCaptureUrl(string $key): string

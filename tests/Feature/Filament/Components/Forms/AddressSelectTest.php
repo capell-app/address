@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Capell\Address\Filament\Components\Forms\AddressSelect;
 use Capell\Address\Filament\Components\Forms\CountrySelect;
 use Capell\Address\Models\Address;
+use Capell\Address\Models\Country;
 use Capell\Address\Tests\Support\AddressOptionSchemaHarness;
 use Capell\Core\Models\Site;
 use Filament\Forms\Components\Select;
@@ -155,7 +156,9 @@ it('binds address and country option forms to their mounted action state', funct
     $component = new AddressOptionSchemaHarness;
     $schema = Schema::make($component)
         ->statePath('mountedActions.0.data')
-        ->operation($operation);
+        ->operation($operation)
+        // Filament's option actions bind the schema model before configuring its fields.
+        ->model($selectClass === AddressSelect::class ? Address::class : Country::class);
     $select = $selectClass::make('selected_id');
     $optionForm = $operation === 'createOption'
         ? $select->withCreateForm()->getCreateOptionActionForm($schema)
