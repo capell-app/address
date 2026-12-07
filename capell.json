@@ -37,11 +37,13 @@
     "contributes": [
         {
             "type": "admin-resource",
+            "label": "Addresses",
             "class": "Capell\\Address\\Manifest\\AddressResourceContribution",
             "resourceClass": "Capell\\Address\\Filament\\Resources\\Addresses\\AddressResource"
         },
         {
             "type": "admin-resource",
+            "label": "Countries",
             "class": "Capell\\Address\\Manifest\\CountryResourceContribution",
             "resourceClass": "Capell\\Address\\Filament\\Resources\\Countries\\CountryResource"
         },
@@ -110,6 +112,9 @@
             "class": "Capell\\Address\\Health\\AddressHealthCheck"
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": false,

@@ -93,11 +93,13 @@ describe('address capell.json manifest', function (): void {
         expect($contributions)
             ->toContain([
                 'type' => 'admin-resource',
+                'label' => 'Addresses',
                 'class' => AddressResourceContribution::class,
                 'resourceClass' => AddressResource::class,
             ])
             ->toContain([
                 'type' => 'admin-resource',
+                'label' => 'Countries',
                 'class' => CountryResourceContribution::class,
                 'resourceClass' => CountryResource::class,
             ])

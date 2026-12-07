@@ -18,13 +18,13 @@ Address provides Capell's shared Country reference list and structured postal Ad
 
 Install Address and run its migrations before a package that depends on Address. The package installer also publishes the country-flag assets used by the admin. It does not populate a country dataset automatically.
 
-Open **Web Pages > Countries** to add countries manually, or import a controlled ISO dataset with `capell:address-countries-import path/to/countries.json`. JSON and CSV are supported. Run with `--dry-run` first. `--restore` includes soft-deleted matches; `--disable-missing` disables every currently enabled country absent from the supplied dataset, so use that option only with a complete authoritative list.
+Open **System > Countries** to add countries manually, or import a controlled ISO dataset with `capell:address-countries-import path/to/countries.json`. JSON and CSV are supported. Run with `--dry-run` first. `--restore` includes soft-deleted matches; `--disable-missing` disables every currently enabled country absent from the supplied dataset, so use that option only with a complete authoritative list.
 
 Country records are installation-wide reference data rather than site-owned records. Disabling or deleting a country can make existing addresses fail the Address data-quality diagnostic, so review dependent records before changing the reference list.
 
 ## Manage addresses
 
-Open **Web Pages > Addresses** to create, edit, replicate, soft-delete, restore, or force-delete records according to your Address permissions. An address includes a display name, postal fields, country, enabled state, and default flag. The package does not call an external validation or geocoding service when you save through this screen.
+Open **System > Addresses** to create, edit, replicate, soft-delete, restore, or force-delete records according to your Address permissions. An address includes a display name, postal fields, country, enabled state, and default flag. The package does not call an external validation or geocoding service when you save through this screen.
 
 Address queries are restricted for non-global administrators to records used by their assigned sites. An administrator with no assigned sites sees none. Global administrators can see all records. Country access uses separate Country permissions and is not site-scoped.
 
