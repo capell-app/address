@@ -8,7 +8,6 @@ return [
     'city' => 'Stadt',
     'country' => 'Land',
     'countries_empty' => 'Keine Länder gefunden',
-    'countries_empty_description' => 'In der aktuellen Ansicht sind keine Länder verfügbar. Setzen Sie Suche und Filter zurück oder fügen Sie dem Katalog Länder hinzu.',
     'iso_code' => 'ISO-Code',
     'postal_code' => 'Postleitzahl',
     'total_addresses' => 'Adressen',

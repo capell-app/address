@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Capell\Address\Filament\Resources\Countries;
 
 use BackedEnum;
+use Capell\Address\Filament\Clusters\AddressCluster;
 use Capell\Address\Filament\Resources\Countries\Pages\ManageCountries;
 use Capell\Address\Filament\Resources\Countries\Schemas\CountryForm;
 use Capell\Address\Filament\Resources\Countries\Tables\CountriesTable;
 use Capell\Address\Models\Country;
 use Capell\Address\Providers\AddressServiceProvider;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Filament\Concerns\HasConfiguredForm;
 use Capell\Admin\Filament\Concerns\HasConfiguredTable;
 use Capell\Admin\Filament\Concerns\HasNavigationBadge;
@@ -29,7 +29,9 @@ class CountryResource extends Resource
     use HasConfiguredTable;
     use HasNavigationBadge;
 
-    protected static ?string $slug = 'address/countries';
+    protected static ?string $cluster = AddressCluster::class;
+
+    protected static ?string $slug = 'countries';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFlag;
 
@@ -68,12 +70,6 @@ class CountryResource extends Resource
     public static function getNavigationLabel(): string
     {
         return (string) (__('capell-address::navigation.countries'));
-    }
-
-    #[Override]
-    public static function getNavigationGroup(): NavigationGroupEnum
-    {
-        return NavigationGroupEnum::Settings;
     }
 
     #[Override]

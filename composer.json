@@ -15,7 +15,7 @@
         "location-data"
     ],
     "homepage": "https://github.com/capell-app/address",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Howdu",

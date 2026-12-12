@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Capell\Address\Filament\Resources\Addresses;
 
 use BackedEnum;
+use Capell\Address\Filament\Clusters\AddressCluster;
 use Capell\Address\Filament\Resources\Addresses\Pages\ManageAddresses;
 use Capell\Address\Filament\Resources\Addresses\Schemas\AddressForm;
 use Capell\Address\Filament\Resources\Addresses\Tables\AddressesTable;
 use Capell\Address\Models\Address;
 use Capell\Address\Providers\AddressServiceProvider;
 use Capell\Address\Support\AddressSiteScope;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Filament\Concerns\HasConfiguredForm;
 use Capell\Admin\Filament\Concerns\HasConfiguredTable;
 use Capell\Admin\Filament\Concerns\HasNavigationBadge;
@@ -31,7 +31,9 @@ class AddressResource extends Resource
     use HasConfiguredTable;
     use HasNavigationBadge;
 
-    protected static ?string $slug = 'address/addresses';
+    protected static ?string $cluster = AddressCluster::class;
+
+    protected static ?string $slug = 'addresses';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
@@ -67,13 +69,20 @@ class AddressResource extends Resource
     #[Override]
     public static function getNavigationLabel(): string
     {
-        return (string) (__('capell-address::generic.addresses'));
+        return (string) (__('capell-address::navigation.addresses'));
     }
 
     #[Override]
-    public static function getNavigationGroup(): NavigationGroupEnum
+    public static function getPluralModelLabel(): string
     {
-        return NavigationGroupEnum::Settings;
+        return (string) __('capell-address::navigation.addresses');
+    }
+
+    /** Filament title-cases this for the page heading and breadcrumb; the labels are already written the way they should read. */
+    #[Override]
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return self::getPluralModelLabel();
     }
 
     #[Override]

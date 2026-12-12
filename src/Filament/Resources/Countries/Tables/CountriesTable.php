@@ -34,7 +34,6 @@ class CountriesTable implements TableConfigurator
 
         return $table
             ->emptyStateHeading(__('capell-address::table.countries_empty'))
-            ->emptyStateDescription(__('capell-address::table.countries_empty_description'))
             ->emptyStateActions($livewire instanceof ManageCountries ? [$livewire->importAction()] : [])
             ->columns(static::getTableColumns())
             ->recordActions([

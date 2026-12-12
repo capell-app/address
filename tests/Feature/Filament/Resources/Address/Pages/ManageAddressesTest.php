@@ -41,8 +41,7 @@ test('uses filter-safe empty state copy when the country filter excludes an exis
         ->filterTable('country_id', $excludedCountry->getKey())
         ->assertCountTableRecords(0)
         ->assertCanNotSeeTableRecords([$address])
-        ->assertSee('No addresses found')
-        ->assertSee('Create an address, or adjust the filters to see available records.');
+        ->assertSee('Nothing matches your search or filters');
 
     expect(Address::query()->count())->toBe(1);
 });

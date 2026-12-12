@@ -57,7 +57,6 @@ test('offers import before advanced manual creation on an empty country index', 
         ->assertSuccessful()
         ->assertActionVisible('import')
         ->assertSee(__('capell-address::table.countries_empty'))
-        ->assertSee(__('capell-address::table.countries_empty_description'))
         ->assertSee(__('capell-address::import.manual'))
         ->mountAction('import')
         ->assertActionMounted('import');
@@ -66,14 +65,12 @@ test('offers import before advanced manual creation on an empty country index', 
     throw_unless($instance instanceof ManageCountries, RuntimeException::class, 'Expected the ManageCountries component.');
 
     expect(__('capell-address::table.countries_empty'))->toBe('No countries found')
-        ->and(__('capell-address::table.countries_empty_description'))->toBe('No countries are available in the current view. Clear any search or filters, or add countries to the catalogue.')
-        ->and($instance->getTable()->getEmptyStateHeading())->toBe(__('capell-address::table.countries_empty'))
-        ->and($instance->getTable()->getEmptyStateDescription())->toBe(__('capell-address::table.countries_empty_description'));
+        ->and($instance->getTable()->getEmptyStateHeading())->toBe(__('capell-address::table.countries_empty'));
     expect(manageCountriesActionSchema($component)->toHtml())
         ->toContain(__('capell-address::import.format_help'));
 });
 
-test('uses filter-safe empty state copy when search excludes an existing country', function (): void {
+test('offers to clear a search that hides every country', function (): void {
     $country = Country::factory()->create(['name' => 'United Kingdom']);
 
     livewire(ManageCountries::class)
@@ -81,8 +78,9 @@ test('uses filter-safe empty state copy when search excludes an existing country
         ->searchTable('France')
         ->assertCountTableRecords(0)
         ->assertCanNotSeeTableRecords([$country])
-        ->assertSee(__('capell-address::table.countries_empty'))
-        ->assertSee(__('capell-address::table.countries_empty_description'));
+        ->assertSee(__('capell-admin::generic.empty_list_narrowed'))
+        ->assertSee(__('capell-admin::button.clear_search_and_filters'))
+        ->assertDontSee(__('capell-address::table.countries_empty'));
 
     expect(Country::query()->count())->toBe(1);
 });

@@ -40,6 +40,7 @@ Address is an **Available** Capell package in the **Capell Essentials** product 
 
 ### Filament classes
 
+- `AddressCluster`
 - `AddressSelect`
 - `CountrySelect`
 - `FlagSelect`
