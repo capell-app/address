@@ -3,5 +3,5 @@
 declare(strict_types=1);
 
 return [
-    'description' => 'Address adds reusable countries, address records, address selectors, country selectors, and flag rendering to the Capell admin surface.',
+    'description' => 'Adds reusable countries, addresses, address and country selectors, and flags to the Capell admin.',
 ];
