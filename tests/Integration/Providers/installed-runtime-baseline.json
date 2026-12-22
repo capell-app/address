@@ -5,7 +5,7 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "bb1b5c31971b2de4514492afa7e7a60f4876d1ab",
+                "commit": "0de2a94a37104ea6a95791f6410ea9a08c9528bf",
                 "providers": {
                     "Providers/AddressServiceProvider.php": "8b6c9c6e1eb77c83ee57c9b5a218e05a3b90f0cde37d2b006f86dd1c400c2607",
                     "Providers/ConsoleServiceProvider.php": "e01fd8dc90893ea01398df2c79c0cc427199115b15b8ae4832500555368c28d3",
@@ -278,7 +278,10 @@
                 "listeners-positions": {
                     "eloquent.saved: Capell\\Core\\Models\\Site": [
                         {
-                            "after": null,
+                            "after": [
+                                "Capell\\LayoutBuilder\\Listeners\\MaintainPublicWidgetSnapshotsListener",
+                                "handleSiteSaved"
+                            ],
                             "before": [
                                 "<package:core>/src/Models/Concerns/HasDefault.php",
                                 "Capell\\Core\\Models\\Site(Illuminate\\Database\\Eloquent\\Model $model):void",
