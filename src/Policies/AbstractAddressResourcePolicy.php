@@ -6,6 +6,7 @@ namespace Capell\Address\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User;
 use Throwable;
@@ -81,13 +82,7 @@ abstract class AbstractAddressResourcePolicy
      */
     private function hasAnyPermission(User $user, array $abilities): bool
     {
-        foreach ($abilities as $ability) {
-            if ($this->hasPermission($user, $ability)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($abilities, fn (string $ability): bool => $this->hasPermission($user, $ability));
     }
 
     private function hasPermission(User $user, string $ability): bool
@@ -97,7 +92,7 @@ abstract class AbstractAddressResourcePolicy
         }
 
         try {
-            return $user->checkPermissionTo(self::permission($ability, static::subject()));
+            return resolve(UserAccess::class)->hasPermission($user, self::permission($ability, static::subject()));
         } catch (Throwable) {
             return false;
         }

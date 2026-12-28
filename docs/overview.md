@@ -24,7 +24,7 @@ Country records are installation-wide reference data rather than site-owned reco
 
 ## Manage addresses
 
-Open **Settings > Addresses > All addresses** to create, edit, replicate, soft-delete, restore, or force-delete records according to your Address permissions. An address includes a display name, postal fields, country, enabled state, and default flag. The package does not call an external validation or geocoding service when you save through this screen.
+Open **Settings > Addresses > All addresses** to create, edit, replicate, soft-delete, restore, or force-delete records according to your Address permissions. Copying an address also needs access to every site, because the copy belongs to none until a site uses it. An address includes a display name, postal fields, country, enabled state, and default flag. The package does not call an external validation or geocoding service when you save through this screen.
 
 Address queries are restricted for non-global administrators to records used by their assigned sites. An administrator with no assigned sites sees none. Global administrators can see all records. Country access uses separate Country permissions and is not site-scoped.
 

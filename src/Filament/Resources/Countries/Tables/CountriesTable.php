@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Capell\Address\Filament\Resources\Countries\Tables;
 
+use Capell\Address\Actions\ReplicateAddressRecordAction;
 use Capell\Address\Filament\Resources\Countries\Pages\ManageCountries;
 use Capell\Address\Filament\Resources\Countries\Schemas\CountryForm;
+use Capell\Address\Models\Country;
 use Capell\Admin\Filament\Components\Tables\Actions\EditAction;
 use Capell\Admin\Filament\Components\Tables\Actions\ReplicateAction;
 use Capell\Admin\Filament\Components\Tables\Columns\DateColumn;
@@ -40,7 +42,9 @@ class CountriesTable implements TableConfigurator
                 EditAction::make('edit'),
                 ActionGroup::make([
                     ReplicateAction::make('replicate')
-                        ->schema(fn (Schema $configurator): Schema => CountryForm::configure($configurator)),
+                        ->schema(fn (Schema $schema): Schema => CountryForm::configure($schema))
+                        ->replicaModelAction(ReplicateAddressRecordAction::class)
+                        ->hidden(fn (Country $record): bool => $record->trashed()),
                     DeleteAction::make('delete')
                         ->modalHeading(__('capell-address::country.delete_modal.heading'))
                         ->modalDescription(__('capell-address::country.delete_modal.description')),

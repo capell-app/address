@@ -6,6 +6,7 @@ namespace Capell\Address\Support;
 
 use Capell\Address\Models\Address;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\Core\Models\Site;
 use Capell\Core\Support\TableName;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -28,7 +29,7 @@ final class AddressSiteScope
             return $query;
         }
 
-        $assignedSiteIds = $actor->getAssignedSiteIds();
+        $assignedSiteIds = resolve(UserAccess::class)->assignedSiteIds($actor);
 
         return $assignedSiteIds->isNotEmpty()
             ? $query->whereHas('sites', fn (Builder $siteQuery): Builder => $siteQuery->whereIn(TableName::resolve('sites') . '.id', $assignedSiteIds))
@@ -41,7 +42,7 @@ final class AddressSiteScope
             return true;
         }
 
-        $assignedSiteIds = $actor->getAssignedSiteIds();
+        $assignedSiteIds = resolve(UserAccess::class)->assignedSiteIds($actor);
 
         if ($assignedSiteIds->isEmpty()) {
             return false;

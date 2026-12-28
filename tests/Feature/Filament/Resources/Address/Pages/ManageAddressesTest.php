@@ -6,6 +6,8 @@ use Capell\Address\Filament\Resources\Addresses\Pages\ManageAddresses;
 use Capell\Address\Models\Address;
 use Capell\Address\Models\Country;
 use Capell\Admin\Filament\Actions\CreateAction;
+use Capell\Core\Models\Site;
+use Capell\Tests\Fixtures\Models\User;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
@@ -13,6 +15,10 @@ use Illuminate\Database\Eloquent\Factories\Sequence;
 
 use function Pest\Laravel\assertSoftDeleted;
 use function Pest\Livewire\livewire;
+
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 uses(CreatesAdminUser::class)
     ->group('address');
@@ -247,5 +253,84 @@ test('can group delete addresses', function (): void {
 
     foreach ($addresses as $address) {
         assertSoftDeleted($address, ['id' => $address->id]);
+    }
+});
+
+test('copies an address from its row', function (): void {
+    $address = Address::factory()->create();
+
+    livewire(ManageAddresses::class)
+        ->mountAction(TestAction::make('replicate')->table($address))
+        ->callMountedAction()
+        ->assertHasNoFormErrors();
+
+    $copy = Address::query()->whereKeyNot($address->getKey())->sole();
+
+    expect($copy->line1)->toBe($address->line1)
+        ->and($copy->country_id)->toBe($address->country_id);
+});
+
+test('starts a copied address without the site, stored details and people of the original', function (): void {
+    $author = User::factory()->create();
+    $address = Address::factory()->create(['meta' => ['latitude' => '51.5', 'longitude' => '-0.1', 'legal_hold' => true]]);
+    $address->forceFill(['site_id' => Site::factory()->create()->getKey(), 'created_by' => $author->getKey(), 'updated_by' => $author->getKey()])->saveQuietly();
+
+    livewire(ManageAddresses::class)
+        ->mountAction(TestAction::make('replicate')->table($address))
+        ->callMountedAction()
+        ->assertHasNoFormErrors();
+
+    $copy = Address::query()->whereKeyNot($address->getKey())->sole();
+
+    expect($copy->site_id)->toBeNull()
+        ->and($copy->meta)->toBeNull()
+        ->and($copy->created_by)->toBe(auth()->id())
+        ->and($copy->updated_by)->toBe(auth()->id())
+        ->and($address->refresh()->meta)->toBe(['latitude' => '51.5', 'longitude' => '-0.1', 'legal_hold' => true])
+        ->and($address->created_by)->toBe($author->getKey());
+});
+
+test('does not offer copy on a deleted address', function (): void {
+    $address = Address::factory()->create();
+    $deleted = Address::factory()->create();
+    $deleted->delete();
+
+    livewire(ManageAddresses::class)
+        ->filterTable('trashed', true)
+        ->assertCanSeeTableRecords([$address, $deleted])
+        ->assertActionVisible(TestAction::make('replicate')->table($address))
+        ->assertActionHidden(TestAction::make('replicate')->table($deleted));
+});
+
+test('offers copy only to people who see every address', function (): void {
+    config(['permission.teams' => true]);
+    $registrar = resolve(PermissionRegistrar::class);
+    $registrar->teams = true;
+    $registrar->forgetCachedPermissions();
+
+    try {
+        $address = Address::factory()->create();
+        $site = Site::factory()->create(['meta' => ['address_id' => $address->getKey()]]);
+        $registrar->setPermissionsTeamId($site->getKey());
+        $role = Role::findOrCreate('address-manager', 'web');
+
+        foreach (['ViewAny', 'View', 'Create', 'Update', 'Replicate'] as $ability) {
+            $role->givePermissionTo(Permission::findOrCreate($ability . ':Address', 'web'));
+        }
+
+        $person = User::factory()->create();
+        $person->assignRoleForSite($site, $role);
+        test()->actingAs($person);
+
+        livewire(ManageAddresses::class)
+            ->assertCanSeeTableRecords([$address])
+            ->assertActionVisible(TestAction::make('edit')->table($address))
+            ->assertActionHidden(TestAction::make('replicate')->table($address));
+    } finally {
+        auth()->logout();
+        $registrar->setPermissionsTeamId(null);
+        $registrar->teams = false;
+        $registrar->forgetCachedPermissions();
+        config(['permission.teams' => false]);
     }
 });

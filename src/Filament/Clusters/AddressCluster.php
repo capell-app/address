@@ -50,4 +50,10 @@ final class AddressCluster extends Cluster
     {
         return NavigationGroupEnum::Settings;
     }
+
+    /** @return array{section: string, about: string} how Capell's Settings screen lists this screen */
+    public static function settingsScreen(): array
+    {
+        return ['section' => 'content', 'about' => (string) __('capell-address::cluster.settings_screen_about')];
+    }
 }

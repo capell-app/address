@@ -87,6 +87,7 @@ Address is an **Available** Capell package in the **Capell Essentials** product 
 - `NormalizeAddressGeocodingAction`
 - `PruneAddressPrivacyDataAction`
 - `RehashAddressBlindIndexesAction`
+- `ReplicateAddressRecordAction`
 - `ReviewCountryUploadAction`
 - `SeedAddressScreenshotFixtureAction`
 

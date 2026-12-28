@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Address\Filament\Resources\Addresses\Tables;
 
+use Capell\Address\Actions\ReplicateAddressRecordAction;
 use Capell\Address\Filament\Resources\Addresses\Schemas\AddressForm;
 use Capell\Address\Models\Address;
 use Capell\Admin\Filament\Components\Tables\Actions\EditAction;
@@ -41,7 +42,9 @@ class AddressesTable implements TableConfigurator
                 EditAction::make('edit'),
                 ActionGroup::make([
                     ReplicateAction::make('replicate')
-                        ->schema(fn (Schema $configurator): Schema => AddressForm::configure($configurator)),
+                        ->schema(fn (Schema $schema): Schema => AddressForm::configure($schema))
+                        ->replicaModelAction(ReplicateAddressRecordAction::class)
+                        ->hidden(fn (Address $record): bool => $record->trashed()),
                     DeleteAction::make('delete')
                         ->modalHeading(__('capell-address::address.delete_modal.heading'))
                         ->modalDescription(__('capell-address::address.delete_modal.description')),

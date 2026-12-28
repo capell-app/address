@@ -6,6 +6,7 @@ namespace Capell\Address\Policies;
 
 use Capell\Address\Models\Address;
 use Capell\Address\Support\AddressSiteScope;
+use Capell\Admin\Support\SiteScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User;
 use Override;
@@ -52,12 +53,13 @@ final class AddressPolicy extends AbstractAddressResourcePolicy
             && AddressSiteScope::actorCanUseAddress($user, $record);
     }
 
+    /** A copy belongs to no site yet, so only somebody who sees every address could find it again. */
     #[Override]
     public function replicate(User $user, Model $record): bool
     {
         return parent::replicate($user, $record)
             && $record instanceof Address
-            && AddressSiteScope::actorCanUseAddress($user, $record);
+            && SiteScope::isGlobalActor($user);
     }
 
     protected static function subject(): string

@@ -12,7 +12,7 @@ Capell has no built-in list of countries. You upload one as a CSV file (a simple
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/address).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `stijnvanouplines/blade-country-flags ^1.0`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `stijnvanouplines/blade-country-flags ^1.0`.
 - **Install:** `composer require capell-app/address:@beta`.
 
 ## Quick Start
@@ -33,7 +33,7 @@ The package contributes AddressResource, CountryResource, reusable form fields, 
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`.
 - Run migrations before opening package resources or public routes.
 
 ## Screens And Workflow
