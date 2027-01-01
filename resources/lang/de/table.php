@@ -10,5 +10,6 @@ return [
     'countries_empty' => 'Keine Länder gefunden',
     'iso_code' => 'ISO-Code',
     'postal_code' => 'Postleitzahl',
+    'sites' => 'Websites',
     'total_addresses' => 'Adressen',
 ];

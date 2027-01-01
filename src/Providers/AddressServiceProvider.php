@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Address\Providers;
 
 use Capell\Address\Actions\EnsureSiteOwnsAddressAction;
+use Capell\Address\Bridges\LayoutBuilder\ContactDetailsWidgetBridge;
 use Capell\Address\Console\Commands\DemoCommand;
 use Capell\Address\Console\Commands\FakerCommand;
 use Capell\Address\Console\Commands\ImportCountriesCommand;
@@ -71,6 +72,7 @@ final class AddressServiceProvider extends AbstractPackageServiceProvider
                 '2026_05_10_190839_01_create_countries_table',
                 '2026_05_10_190839_02_create_addresses_table',
                 '2026_07_12_000001_add_address_ownership_and_encrypt_meta',
+                '2026_12_30_000010_index_the_columns_address_looks_up',
             ])
             ->hasTranslations();
     }
@@ -104,6 +106,8 @@ final class AddressServiceProvider extends AbstractPackageServiceProvider
             ->registerSchemaExtenders()
             ->registerPrivacyContributors()
             ->registerBladeComponents();
+
+        ContactDetailsWidgetBridge::register($this->app);
     }
 
     private function registerPackageAssets(): self

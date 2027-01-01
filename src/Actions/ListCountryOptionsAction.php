@@ -10,7 +10,7 @@ use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
- * Builds the country option list for the country selector, optionally filtered
+ * Builds the list of switched-on countries for the country selector, optionally filtered
  * by a search term matching name, ISO-2, or ISO-3. Returns names keyed by id.
  *
  * @method static array<int, string> run(?string $search, int $limit)
@@ -26,6 +26,7 @@ class ListCountryOptionsAction
     public function handle(?string $search, int $limit): array
     {
         return Country::query()
+            ->enabled()
             ->when(
                 $search !== null && $search !== '',
                 fn (Builder $query): Builder => $query->where(

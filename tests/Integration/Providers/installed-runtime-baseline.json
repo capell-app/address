@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "0de2a94a37104ea6a95791f6410ea9a08c9528bf",
+                "commit": "7ce0f0deafc2a03806f365b8f1389ad44f8824e6",
                 "providers": {
-                    "Providers/AddressServiceProvider.php": "8b6c9c6e1eb77c83ee57c9b5a218e05a3b90f0cde37d2b006f86dd1c400c2607",
+                    "Providers/AddressServiceProvider.php": "be59f1267f46abd8eed97bb7dd1c2449c506726cbce8f0d31c150da12012f927",
                     "Providers/ConsoleServiceProvider.php": "e01fd8dc90893ea01398df2c79c0cc427199115b15b8ae4832500555368c28d3",
                     "Providers/MigrationMetadataServiceProvider.php": "4cd36ecf5901c6d88fd801252484fbe63b57849e18e2f12a483633b8a2cc8725"
                 },
@@ -109,6 +109,9 @@
                         ],
                         "shared": true
                     }
+                },
+                "blade": {
+                    "capell-app.contact-details": "capell-layout-builder::layout-widgets.extension-gated"
                 },
                 "blade-namespaces": {
                     "capell-address": "Capell\\Address\\View\\Components"
@@ -260,6 +263,9 @@
                             []
                         ]
                     ],
+                    "eloquent.updated: Capell\\Address\\Models\\Address": [
+                        "Capell\\Address\\Observers\\AddressObserver@updated"
+                    ],
                     "eloquent.updating: Capell\\Address\\Models\\Address": [
                         [
                             "<package:core>/src/Models/Concerns/HasUserstamps.php",
@@ -377,6 +383,14 @@
                         "Capell\\Admin\\Support\\CapellAdminManager",
                         "admin",
                         "context"
+                    ],
+                    [
+                        "content-widget",
+                        "capell-app.contact-details",
+                        "Capell\\Address\\Widget\\ContactDetailsWidget",
+                        "Capell\\LayoutBuilder\\Support\\WidgetExtensions\\WidgetExtensionRegistrar",
+                        "frontend",
+                        "context"
                     ]
                 ],
                 "receipts": {
@@ -402,6 +416,13 @@
                             "configurator",
                             "configurator:Countries:Default",
                             "Capell\\Address\\Filament\\Configurators\\Countries\\DefaultCountryConfigurator"
+                        ]
+                    ],
+                    "content-widget": [
+                        [
+                            "content-widget",
+                            "capell-app.contact-details",
+                            "Capell\\Address\\Widget\\ContactDetailsWidget"
                         ]
                     ],
                     "model": [
@@ -503,6 +524,73 @@
                                         "2026_05_10_190839_01_create_countries_table": "countries",
                                         "2026_05_10_190839_02_create_addresses_table": "addresses"
                                     }
+                                }
+                            ]
+                        }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\LayoutWidgets\\LayoutWidgetRegistry": {
+                        "authoritativeDefinitions": {
+                            "frontend-blade:capell-app.contact-details": true
+                        },
+                        "definitions": {
+                            "frontend-blade": {
+                                "capell-app.contact-details": [
+                                    "Capell\\LayoutBuilder\\Data\\LayoutWidgets\\LayoutWidgetDefinitionData",
+                                    {
+                                        "component": "capell-layout-builder::layout-widgets.extension-gated",
+                                        "defaultInteractionTriggers": [],
+                                        "defaultLoadingStrategy": "eager",
+                                        "defaultPresentationSettings": {
+                                            "loading_strategy": "eager"
+                                        },
+                                        "key": "capell-app.contact-details",
+                                        "resourceGroupLoadingStrategies": [],
+                                        "resourceGroups": [],
+                                        "target": "frontend-blade"
+                                    }
+                                ]
+                            }
+                        },
+                        "widgets": {
+                            "frontend-blade": {
+                                "capell-app.contact-details": "capell-layout-builder::layout-widgets.extension-gated"
+                            }
+                        }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\WidgetExtensions\\WidgetExtensionRegistry": {
+                        "definitions": {
+                            "capell-app.contact-details": [
+                                "Capell\\LayoutBuilder\\Data\\WidgetExtensions\\WidgetExtensionDefinitionData",
+                                {
+                                    "batchPayloadResolver": "Capell\\Address\\Bridges\\LayoutBuilder\\ContactDetailsPayloadResolver",
+                                    "capabilities": [
+                                        "Capell\\LayoutBuilder\\Data\\WidgetExtensions\\WidgetExtensionCapabilitiesData",
+                                        {
+                                            "presentationCapabilities": [],
+                                            "requiresInstanceIdentity": false,
+                                            "supportedInteractionBehaviors": [],
+                                            "supportedInteractionEvents": [],
+                                            "supportedInteractionTargetTypes": [],
+                                            "supportsInteractions": false
+                                        }
+                                    ],
+                                    "components": {
+                                        "blade": "capell-address::widget.contact-details"
+                                    },
+                                    "defaultInteractions": [],
+                                    "defaultPresentationSettings": [],
+                                    "defaultResourceLoadingStrategy": "eager",
+                                    "dependencyResolver": null,
+                                    "fallbackView": "capell-address::widget.contact-details",
+                                    "filamentWidget": "Capell\\Address\\Widget\\ContactDetailsWidget",
+                                    "inputData": "Capell\\Address\\Widget\\ContactDetailsWidgetInputData",
+                                    "key": "capell-app.contact-details",
+                                    "packageName": "capell-app/address",
+                                    "renderData": "Capell\\Address\\Widget\\ContactDetailsWidgetRenderData",
+                                    "resourceGroupLoadingStrategies": [],
+                                    "resourceGroups": [],
+                                    "stateUpcaster": null,
+                                    "stateVersion": 1
                                 }
                             ]
                         }
@@ -643,6 +731,14 @@
                     "Capell\\Address\\Filament\\Configurators\\Countries\\DefaultCountryConfigurator",
                     "Capell\\Admin\\Support\\CapellAdminManager",
                     "admin",
+                    "context"
+                ],
+                [
+                    "content-widget",
+                    "capell-app.contact-details",
+                    "Capell\\Address\\Widget\\ContactDetailsWidget",
+                    "Capell\\LayoutBuilder\\Support\\WidgetExtensions\\WidgetExtensionRegistrar",
+                    "frontend",
                     "context"
                 ]
             ]

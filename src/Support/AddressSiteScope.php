@@ -31,9 +31,15 @@ final class AddressSiteScope
 
         $assignedSiteIds = resolve(UserAccess::class)->assignedSiteIds($actor);
 
-        return $assignedSiteIds->isNotEmpty()
-            ? $query->whereHas('sites', fn (Builder $siteQuery): Builder => $siteQuery->whereIn(TableName::resolve('sites') . '.id', $assignedSiteIds))
-            : $query->whereRaw('1 = 0');
+        if ($assignedSiteIds->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(fn (Builder $addressQuery): Builder => $addressQuery
+            ->whereHas('sites', fn (Builder $siteQuery): Builder => $siteQuery->whereIn(TableName::resolve('sites') . '.id', $assignedSiteIds))
+            ->orWhere(fn (Builder $ownQuery): Builder => $ownQuery
+                ->whereNull('site_id')
+                ->where('created_by', $actor->getAuthIdentifier())));
     }
 
     public static function actorCanUseAddress(Authenticatable $actor, Address $address): bool
@@ -46,6 +52,11 @@ final class AddressSiteScope
 
         if ($assignedSiteIds->isEmpty()) {
             return false;
+        }
+
+        // Until a site uses it, a new address belongs to the person who made it.
+        if ($address->site_id === null && $address->created_by !== null && $address->created_by === $actor->getAuthIdentifier()) {
+            return true;
         }
 
         if ($address->relationLoaded('sites')) {

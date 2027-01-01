@@ -1,0 +1,18 @@
+{
+    "capturedAt": "2026-12-30T12:18:21.000Z",
+    "browser": "149.0.7827.55",
+    "viewport": {
+        "width": 451,
+        "height": 1100,
+        "deviceScaleFactor": 1
+    },
+    "sourcePage": "/",
+    "sourceWidget": "capell-app.contact-details",
+    "httpStatus": 200,
+    "content": "The first address of the package's screenshot fixture, drawn by the block's own view on the home page of a Foundation site",
+    "capture": "resources/previews/captures/contact-details.png",
+    "captureSha256": "416a1b76ae95265ebcf6cceb1286642248062b468272ad29eafa4a5a39e13e2b",
+    "generator": "node scripts/build-widget-previews.mjs",
+    "generatedPreview": "resources/previews/contact-details.webp",
+    "generatedPreviewSha256": "9ebed1b77786ef57dab38417a8843c4cf7d656c38989e0c8f94eac0fc178cb8c"
+}

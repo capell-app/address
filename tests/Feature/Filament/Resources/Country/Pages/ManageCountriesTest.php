@@ -319,6 +319,16 @@ test('rolls back earlier writes when a later country write throws', function ():
         ->and(Country::withTrashed()->count())->toBe(0);
 });
 
+test('says so when the code belongs to a deleted country', function (): void {
+    Country::factory()->create(['name' => 'Iceland', 'iso2' => 'IS', 'iso3' => 'ISL'])->delete();
+
+    livewire(ManageCountries::class)
+        ->callAction(CreateAction::class, data: ['name' => 'Iceland', 'iso2' => 'IS', 'iso3' => 'ISL'])
+        ->assertHasFormErrors(['iso2' => ['unique'], 'iso3' => ['unique']]);
+
+    expect(Country::withTrashed()->count())->toBe(1);
+});
+
 test('hides the import hint from country viewers', function (): void {
     $configuration = Utils::getConfig()->permissions;
     $permission = FilamentShield::defaultPermissionKeyBuilder(

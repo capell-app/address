@@ -57,10 +57,13 @@ class CountriesTable implements TableConfigurator
             ])
             ->toolbarActions([
                 DeleteBulkAction::make('delete')
+                    ->authorizeIndividualRecords('delete')
                     ->modalHeading(__('capell-address::country.delete_bulk_modal.heading'))
                     ->modalDescription(__('capell-address::country.delete_bulk_modal.description')),
-                RestoreBulkAction::make('restore'),
+                RestoreBulkAction::make('restore')
+                    ->authorizeIndividualRecords('restore'),
                 ForceDeleteBulkAction::make('forceDelete')
+                    ->authorizeIndividualRecords('forceDelete')
                     ->modalHeading(__('capell-address::country.force_delete_bulk_modal.heading'))
                     ->modalDescription(__('capell-address::country.force_delete_bulk_modal.description')),
             ]);

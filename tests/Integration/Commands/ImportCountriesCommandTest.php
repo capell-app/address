@@ -111,6 +111,20 @@ it('imports CSV country datasets', function (): void {
         ->and(Country::query()->where('iso3', 'NZL')->exists())->toBeTrue();
 });
 
+it('imports a country list saved from Excel', function (string $contents): void {
+    $path = addressCountryDatasetPath('excel.csv');
+    File::put($path, $contents);
+
+    $result = resolve(ImportCountriesAction::class)->handle($path);
+
+    expect($result->skipped)->toBe(0)
+        ->and(Country::query()->orderBy('iso2')->pluck('name', 'iso2')->all())
+        ->toBe(['AU' => 'Australia', 'NZ' => 'New Zealand']);
+})->with([
+    'with a byte order mark' => ["\xEF\xBB\xBFname,iso2,iso3\r\nAustralia,AU,AUS\r\nNew Zealand,NZ,NZL\r\n"],
+    'with semicolons' => ["\xEF\xBB\xBFname;iso2;iso3\r\nAustralia;AU;AUS\r\nNew Zealand;NZ;NZL\r\n"],
+]);
+
 function addressCountryDatasetPath(string $name): string
 {
     $directory = storage_path('framework/testing/address-country-import-' . Str::random(8));

@@ -1,3 +1,5 @@
 # Exclude test directory from composer distributions
 /tests export-ignore
 /workbench export-ignore
+# The Add widget window shows the finished previews; the captures they are made from stay in the repository.
+/resources/previews/captures export-ignore

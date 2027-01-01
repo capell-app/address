@@ -10,19 +10,20 @@ use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
- * Resolves the selected address record for admin address selectors.
+ * Resolves the selected address record for admin address selectors, or none when it was deleted or belongs to
+ * a site the person does not work on.
  *
- * @method static Address run(int $key)
+ * @method static ?Address run(int $key)
  */
 class GetAddressSelectRecordAction
 {
     use AsFake;
     use AsObject;
 
-    public function handle(int $key): Address
+    public function handle(int $key): ?Address
     {
         return AddressSiteScope::applyForCurrentActor(Address::query())
             ->whereKey($key)
-            ->firstOrFail();
+            ->first();
     }
 }

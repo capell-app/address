@@ -7,19 +7,20 @@
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
     "launchStatus": "shipped",
-    "description": "One list of countries and postal addresses in your admin, so each site's address is typed once and kept in step.",
+    "description": "One list of postal addresses and countries in your admin. Each site picks its own, keeps its own copy and can print it on a page.",
     "product": {
         "group": "Capell Essentials",
         "tier": "free",
         "bundle": "foundation"
     },
     "namespace": "Capell\\Address",
-    "surfaces": ["admin"],
+    "surfaces": ["admin", "frontend"],
     "dependencies": {
         "requires": ["capell-app/admin", "capell-app/core"],
         "supports": [
             "capell-app/bookings",
             "capell-app/events",
+            "capell-app/layout-builder",
             "capell-app/privacy-center"
         ],
         "conflicts": []
@@ -35,6 +36,11 @@
         "frontend": []
     },
     "contributes": [
+        {
+            "type": "content-widget",
+            "class": "Capell\\Address\\Manifest\\ContactDetailsWidgetContribution",
+            "key": "capell-app.contact-details"
+        },
         {
             "type": "admin-resource",
             "label": "Addresses",
@@ -84,7 +90,8 @@
             "migrationFiles": [
                 "2026_05_10_190839_01_create_countries_table",
                 "2026_05_10_190839_02_create_addresses_table",
-                "2026_07_12_000001_add_address_ownership_and_encrypt_meta"
+                "2026_07_12_000001_add_address_ownership_and_encrypt_meta",
+                "2026_12_30_000010_index_the_columns_address_looks_up"
             ]
         },
         {
@@ -184,15 +191,40 @@
         }
     },
     "performance": {
-        "frontendRenderBudgetMs": 0,
+        "frontendRenderBudgetMs": 20,
         "adminQueryBudget": 40,
-        "cacheTags": [],
+        "cacheTags": ["address"],
         "cacheSafety": {
-            "cacheable": false,
+            "cacheable": true,
             "variesBy": [],
             "sensitiveOutput": false,
-            "invalidationSources": [],
-            "queueInvalidation": false
+            "invalidationSources": [
+                {
+                    "model": "Capell\\Address\\Models\\Address",
+                    "events": [
+                        "created",
+                        "updated",
+                        "deleted",
+                        "restored",
+                        "forceDeleted"
+                    ]
+                },
+                {
+                    "model": "Capell\\Address\\Models\\Country",
+                    "events": [
+                        "created",
+                        "updated",
+                        "deleted",
+                        "restored",
+                        "forceDeleted"
+                    ]
+                },
+                {
+                    "model": "Capell\\Core\\Models\\Site",
+                    "events": ["updated"]
+                }
+            ],
+            "queueInvalidation": true
         }
     },
     "healthChecks": [
@@ -211,14 +243,14 @@
         "privateDocsRequested": false
     },
     "marketplace": {
-        "summary": "Type each address once and pick it for your sites, with a country list you upload and check first.",
-        "description": "Several sites in one admin often end up with the same address typed differently. Here you keep postal addresses and countries in a single list, and each site picks its own from its settings. Nothing new shows on your public pages. A health check points out two addresses that look like one place spelled two ways. If two sites share an office and one moves, editing it from that site's settings gives that site a copy of its own. You load countries from a CSV file of names with two- and three-letter codes, and you see what would be added or switched off before anything is saved.",
-        "problem": "The same office address gets typed into several places and drifts out of step.",
-        "outcome": "Each site picks its address from one list, and likely duplicates are flagged for you.",
+        "summary": "Pick an address for each site from one list, and print it on your pages with a contact block.",
+        "description": "Keep postal addresses and countries in one list, and let each site pick its own in its settings. With Layout Builder, a Contact details block prints the address, phone number and email address of the site on any page. Each site keeps its own copy, so changing one never changes another. A health check points out an address that is in the list twice for the same site. You load countries from a CSV file of names with two- and three-letter codes, and you see what would be added or switched off before anything is saved.",
+        "problem": "The same office address gets typed into several places, a little differently each time.",
+        "outcome": "Each site picks its address from one list, and its pages print it from there.",
         "faq": [
             {
                 "question": "Does it add anything to my public pages, such as a map or postcode lookup?",
-                "answer": "No. Addresses and countries are managed in the admin only. Nothing is added to your public pages, and there is no postcode lookup or map."
+                "answer": "Only what you add. With Layout Builder you can place a Contact details block, which prints the address, phone number and email address of the site. There is no postcode lookup or map."
             },
             {
                 "question": "Do I have to set up a list of countries before I add addresses?",
@@ -226,10 +258,15 @@
             },
             {
                 "question": "If two sites share an address and one moves, does the other site's address change?",
-                "answer": "No. Edit the address from the moving site's settings and that site gets its own copy to change. The other site keeps the original."
+                "answer": "No. Each site keeps its own copy, so you edit the address in the settings of the site that moves. If both move, you change both."
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/address-close-up.webp",
+                "alt": "Edit London studio window with the name and both address lines.",
+                "caption": "Each address is kept once, with its name and lines in one short form."
+            },
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
                 "alt": "Address card showing an empty Countries screen in light and dark themes above steps labelled Country, Address and Reuse.",

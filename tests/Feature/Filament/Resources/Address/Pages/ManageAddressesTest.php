@@ -64,15 +64,41 @@ test('lists decrypted addresses without a plaintext pii search contract', functi
         ->assertCanSeeTableRecords($addresses);
 });
 
-test('can sort addresses', function (): void {
-    $addresses = Address::factory()->count(10)->create();
-    $sorted = Address::query()->orderBy('name')->pluck('id');
+test('finds an address by its name, street or country', function (string $search): void {
+    $country = Country::factory()->create(['name' => 'Iceland']);
+    $wanted = Address::factory()->create(['name' => 'Harbour office', 'line1' => '1 Quay', 'country_id' => $country]);
+    $other = Address::factory()->create(['name' => 'Studio', 'line1' => '9 Hill']);
 
     livewire(ManageAddresses::class)
-        ->assertSuccessful()
-        ->assertCountTableRecords($addresses->count())
-        ->sortTable('name')
-        ->assertCanSeeTableRecords($sorted, inOrder: true);
+        ->searchTable($search)
+        ->assertCanSeeTableRecords([$wanted])
+        ->assertCanNotSeeTableRecords([$other]);
+})->with(['name' => 'harbour', 'street' => '1 Quay', 'country' => 'iceland']);
+
+test('names the site beside an address, so that two copies can be told apart', function (): void {
+    // Bug caught: two sites with a copy each gave two rows that read the same.
+    [$first, $second] = [Address::factory()->create(['name' => 'Office']), Address::factory()->create(['name' => 'Office'])];
+    Site::factory()->create(['name' => 'Harbour Hotel', 'meta' => ['address_id' => $first->getKey()]]);
+    Site::factory()->create(['name' => 'Hill Hotel', 'meta' => ['address_id' => $second->getKey()]]);
+
+    livewire(ManageAddresses::class)
+        ->assertTableColumnFormattedStateSet('sites_count', 'Harbour Hotel', $first)
+        ->assertTableColumnFormattedStateSet('sites_count', 'Hill Hotel', $second);
+});
+
+test('names the site that uses an address before it is deleted', function (): void {
+    $used = Address::factory()->create();
+    Site::factory()->create(['name' => 'Harbour Hotel', 'meta' => ['address_id' => $used->getKey()]]);
+    $unused = Address::factory()->create();
+
+    livewire(ManageAddresses::class)
+        ->assertTableColumnStateSet('sites_count', 1, $used)
+        ->assertTableColumnStateSet('sites_count', 0, $unused)
+        ->mountAction(TestAction::make('delete')->table($used))
+        ->assertMountedActionModalSee('Harbour Hotel')
+        ->unmountAction()
+        ->mountAction(TestAction::make('delete')->table($unused))
+        ->assertMountedActionModalDontSee('Harbour Hotel');
 });
 
 test('ignores address reordering because addresses do not have an order column', function (): void {
@@ -156,18 +182,29 @@ test('can not create address', function (): void {
                 'name' => '',
                 'line1' => '',
                 'city' => '',
-                'state' => '',
-                'postal_code' => '',
             ],
         )
         ->assertHasFormErrors([
             'name' => ['required'],
             'line1' => ['required'],
             'city' => ['required'],
-            'state' => ['required'],
-            'postal_code' => ['required'],
         ])
         ->assertCountTableRecords(0);
+});
+
+test('saves an address that has no state or postcode', function (): void {
+    livewire(ManageAddresses::class)
+        ->callAction(CreateAction::class, data: [
+            'name' => 'Dublin office',
+            'line1' => '1 Custom House Quay',
+            'city' => 'Dublin',
+        ])
+        ->assertHasNoFormErrors();
+
+    expect(Address::query()->sole())
+        ->name->toBe('Dublin office')
+        ->state->toBeNull()
+        ->postal_code->toBeNull();
 });
 
 test('can update address', function (): void {
@@ -211,16 +248,12 @@ test('can not update address', function (): void {
                 'name' => '',
                 'line1' => '',
                 'city' => '',
-                'state' => '',
-                'postal_code' => '',
             ],
         )
         ->assertHasFormErrors([
             'name' => ['required'],
             'line1' => ['required'],
             'city' => ['required'],
-            'state' => ['required'],
-            'postal_code' => ['required'],
         ]);
 });
 

@@ -16,7 +16,6 @@ use Capell\Admin\Filament\Concerns\HasConfigurator;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
-use Illuminate\Validation\Rules\Unique;
 
 class DefaultCountryConfigurator implements ConfiguratorInterface
 {
@@ -59,8 +58,8 @@ class DefaultCountryConfigurator implements ConfiguratorInterface
                 ->unique(
                     table: Country::class,
                     ignoreRecord: $configurator->getOperation() !== 'replicate',
-                    modifyRuleUsing: fn (Unique $rule) => $rule->withoutTrashed(),
-                ),
+                )
+                ->validationMessages(['unique' => __('capell-address::form.country_code_taken')]),
             TextInput::make('iso3')
                 ->label(__('capell-address::form.iso3'))
                 ->helperText(__('capell-admin::generic.iso_3166_3'))
@@ -69,8 +68,8 @@ class DefaultCountryConfigurator implements ConfiguratorInterface
                 ->unique(
                     table: Country::class,
                     ignoreRecord: $configurator->getOperation() !== 'replicate',
-                    modifyRuleUsing: fn (Unique $rule) => $rule->withoutTrashed(),
-                ),
+                )
+                ->validationMessages(['unique' => __('capell-address::form.country_code_taken')]),
             Grid::make()
                 ->columnSpan(1)
                 ->schema([

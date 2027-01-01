@@ -4,9 +4,9 @@
 
 If you run more than one site from the same admin, the same office address tends to get typed more than once, a little differently each time. This gives you one list of postal addresses and countries to pick from, and each site chooses its address from that list in its own settings.
 
-Visitors won't notice anything new. All of this happens in your admin, nothing is added to your public pages, and postcode lookup and maps aren't part of it.
+If you build pages with Layout Builder, a **Contact details** block prints the address of the site the page belongs to. The phone number and email address from the site's settings can stand below it. There is no map and no postcode lookup.
 
-What you get is tidier records. A health check warns you when two addresses look like the same place spelled two ways, or when an address has no enabled country. When two of your sites share an office and one of them moves, edit the address from that site's settings. That site gets its own copy to change, and the other site's address stays as it was.
+Each site keeps its own copy of the address it picks. When two of your sites share an office and one of them moves, edit the address from that site's settings, and the other site's address stays as it was. If both move, you change both. A health check tells you when an address is in the list twice for the same site, or has no enabled country.
 
 Capell has no built-in list of countries. You upload one as a CSV file (a simple spreadsheet format) of country names and their two- and three-letter codes, or add a country by hand. Before anything is saved, you see what the upload would add or switch off.
 
@@ -26,15 +26,21 @@ Country records are installation-wide reference data rather than site-owned reco
 
 Open **Settings > Addresses > All addresses** to create, edit, replicate, soft-delete, restore, or force-delete records according to your Address permissions. Copying an address also needs access to every site, because the copy belongs to none until a site uses it. An address includes a display name, postal fields, country, enabled state, and default flag. The package does not call an external validation or geocoding service when you save through this screen.
 
-Address queries are restricted for non-global administrators to records used by their assigned sites. An administrator with no assigned sites sees none. Global administrators can see all records. Country access uses separate Country permissions and is not site-scoped.
+Address queries are restricted for non-global administrators to records used by their assigned sites, and addresses they made that no site uses yet. An administrator with no assigned sites sees none. Global administrators can see all records. Country access uses separate Country permissions and is not site-scoped.
 
-The Site editor also provides an address picker. A saved site relationship is treated as ownership: an unowned address is claimed by the first site that uses it, and attaching an address already owned by another site creates a copy and updates the new site's relationship. Editing a shared address through a picker can also clone it before applying changes. This prevents one site's edit from silently changing another site's postal details, but it can leave similar records that Diagnostics reports as likely duplicates.
+The Site editor also provides an address picker. A saved site relationship is treated as ownership: an unowned address is claimed by the first site that uses it, and attaching an address already owned by another site creates a copy and updates the new site's relationship. Editing a shared address through a picker can also clone it before applying changes. This prevents one site's edit from silently changing another site's postal details. The copy each site keeps is not counted as a duplicate.
+
+The address list can be searched by name, street, town, postcode and country, and names the site that uses each address. Deleting an address names the site that uses it. That site then shows no address, and its settings ask for another one the next time they are saved.
+
+## Print an address on a page
+
+With [Layout Builder](https://github.com/capell-app/layout-builder) installed, open a page, choose **Edit with blocks** above its content, then **Add content block** and **Contact details**. The block prints the address chosen in the settings of the site the page belongs to, in the line order of its country, then the phone number and email address from the same settings. Each of these two can be switched off in the block, and a heading is optional. The name of an address is a label for editors and is never printed. An address whose **Status** is off, or that was deleted, is not printed, and a block with nothing to print stays empty. Pages stored before a change are made again.
 
 Before force-deleting an address, check the Sites count and any consuming package relationships. The package protects site edits through copy-on-write, but it cannot infer every relationship created by another package.
 
 ## Quality checks and optional geocoding
 
-Diagnostics checks that the tables exist, every address uses an enabled country, stored coordinates are valid, and likely duplicate groups are visible. Missing coordinates are counted but do not by themselves fail the data-quality check. Validation and geocoding providers are optional extension points; having none configured is not an error.
+Diagnostics checks that the tables exist, every address uses an enabled country, stored coordinates are valid, and no address is in the list twice for the same site. Missing coordinates are counted but do not by themselves fail the data-quality check. Validation and geocoding providers are optional extension points; having none configured is not an error.
 
 If an integration has registered an available geocoding provider, run `capell:address-geocode-normalize --dry-run` to preview a batch. Use `--limit=100` to bound it or `--provider=provider-key` to choose one provider. Without an available provider the command scans safely and writes nothing. A successful run stores latitude, longitude, provider key, confidence, and geocoded time in encrypted address metadata. The command is synchronous, is not scheduled, and has no automatic retry; use small batches and review provider failures before rerunning. Each outbound request is limited by `CAPELL_ADDRESS_GEOCODING_CONNECT_TIMEOUT` (default 3 seconds) and `CAPELL_ADDRESS_GEOCODING_TIMEOUT` (default 5 seconds); a provider that times out is skipped for that address and the address is left unchanged.
 

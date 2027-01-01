@@ -40,3 +40,21 @@ it('scopes addresses through sites carrying their address identity', function ()
         ->and(AddressSiteScope::actorCanUseAddress($user, $assignedAddress))->toBeTrue()
         ->and(AddressSiteScope::actorCanUseAddress($user, $otherAddress))->toBeFalse();
 });
+
+it('keeps a new address with the person who made it until a site uses it', function (): void {
+    $site = Site::factory()->create();
+    $user = User::factory()->create();
+    $user->assignRoleForSite($site, Role::findOrCreate('address-site-scope-test-role', 'web'));
+
+    resolve(PermissionRegistrar::class)->setPermissionsTeamId($site->getKey());
+    auth()->setUser($user);
+
+    $own = Address::factory()->create();
+    $somebodyElses = Address::factory()->create();
+    $somebodyElses->forceFill(['created_by' => User::factory()->create()->getKey()])->saveQuietly();
+
+    expect(AddressSiteScope::applyForCurrentActor(Address::query())->pluck('id')->all())
+        ->toBe([$own->getKey()])
+        ->and(AddressSiteScope::actorCanUseAddress($user, $own->refresh()))->toBeTrue()
+        ->and(AddressSiteScope::actorCanUseAddress($user, $somebodyElses))->toBeFalse();
+});

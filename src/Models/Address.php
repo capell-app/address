@@ -47,6 +47,7 @@ use Staudenmeir\EloquentJsonRelations\HasJsonRelationships;
  * @property-read string $full_address
  * @property-read Collection<int, Site> $sites
  * @property-read int|null $sites_count
+ * @property-read string|null $sites_min_name
  *
  * @method static Builder<static>|Address default(bool $default = true)
  * @method static Builder<static>|Address disabled()

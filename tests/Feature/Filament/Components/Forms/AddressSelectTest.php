@@ -7,16 +7,22 @@ use Capell\Address\Filament\Components\Forms\CountrySelect;
 use Capell\Address\Models\Address;
 use Capell\Address\Models\Country;
 use Capell\Address\Tests\Support\AddressOptionSchemaHarness;
+use Capell\Admin\Filament\Resources\Sites\Pages\EditSite;
 use Capell\Core\Models\Site;
+use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Gate;
+
+use function Pest\Livewire\livewire;
+
+uses(CreatesAdminUser::class);
 
 it('searches addresses by persisted address line columns', function (): void {
     $matchingAddress = Address::factory()->create([
@@ -101,9 +107,21 @@ it('scopes address select results and selected records to the actor assigned sit
         ->and(evaluateAddressSelectCallback($select, 'getSelectedRecordUsing', [
             'state' => $assignedAddress->getKey(),
         ]))->toBeInstanceOf(Address::class)
-        ->and(fn (): mixed => evaluateAddressSelectCallback($select, 'getSelectedRecordUsing', [
+        ->and(evaluateAddressSelectCallback($select, 'getSelectedRecordUsing', [
             'state' => $hiddenAddress->getKey(),
-        ]))->toThrow(ModelNotFoundException::class);
+        ]))->toBeNull();
+});
+
+it('offers only the countries that are switched on', function (): void {
+    $on = Country::factory()->create(['name' => 'Northland', 'status' => true]);
+    $off = Country::factory()->create(['name' => 'Southland', 'status' => false]);
+
+    $select = CountrySelect::make('country_id');
+
+    expect($select->getOptions())
+        ->toHaveKey($on->getKey())
+        ->not->toHaveKey($off->getKey())
+        ->and($select->getSearchResults('Southland'))->toBe([]);
 });
 
 function evaluateAddressSelectCallback(AddressSelect $select, string $property, array $parameters): mixed
@@ -194,3 +212,87 @@ it('updates the selected address only when authorised', function (bool $allowed)
             ->and($address->fresh()->name)->toBe('Original address');
     }
 })->with(['allowed' => true, 'denied' => false]);
+
+it('saves a country or an address made beside its field', function (string $selectClass, string $modelClass, array $data): void {
+    auth()->setUser(Capell\Tests\Fixtures\Models\User::factory()->create());
+    Gate::before(static fn (User $user, string $ability): ?bool => $ability === 'create' ? true : null);
+    $select = $selectClass::make('selected_id')->withCreateForm();
+
+    $key = $select->evaluate($select->getCreateOptionUsing(), ['data' => $data]);
+
+    expect($modelClass::query()->sole())
+        ->id->toBe($key)
+        ->name->toBe($data['name']);
+})->with([
+    'country' => [CountrySelect::class, Country::class, ['name' => 'Iceland', 'iso2' => 'IS', 'iso3' => 'ISL']],
+    'address' => [AddressSelect::class, Address::class, ['name' => 'Harbour office', 'line1' => '1 Quay', 'city' => 'Hull']],
+]);
+
+it('refuses a country or an address from a person who may not make one', function (string $selectClass, string $modelClass): void {
+    auth()->setUser(Capell\Tests\Fixtures\Models\User::factory()->create());
+    Gate::before(static fn (User $user, string $ability): ?bool => $ability === 'create' ? false : null);
+    $select = $selectClass::make('selected_id')->withCreateForm();
+
+    expect(fn (): mixed => $select->evaluate($select->getCreateOptionUsing(), ['data' => ['name' => 'Refused']]))
+        ->toThrow(AuthorizationException::class)
+        ->and($modelClass::query()->exists())->toBeFalse();
+})->with([
+    'country' => [CountrySelect::class, Country::class],
+    'address' => [AddressSelect::class, Address::class],
+]);
+
+it('saves a change to the chosen country only when authorised', function (bool $allowed): void {
+    $country = Country::factory()->create(['name' => 'Original country']);
+    auth()->setUser(Capell\Tests\Fixtures\Models\User::factory()->create());
+    Gate::before(static fn (User $user, string $ability): ?bool => $ability === 'update' ? $allowed : null);
+    $select = CountrySelect::make('country_id')->withEditForm();
+    $schema = Schema::make(new AddressOptionSchemaHarness)->model($country);
+    $update = fn (): mixed => $select->evaluate($select->getUpdateOptionUsing(), [
+        'data' => ['name' => 'Changed country'],
+        'schema' => $schema,
+    ]);
+
+    if ($allowed) {
+        $update();
+    } else {
+        expect($update)->toThrow(AuthorizationException::class);
+    }
+
+    expect($country->fresh()->name)->toBe($allowed ? 'Changed country' : 'Original country');
+})->with(['allowed' => true, 'denied' => false]);
+
+it('keeps the address of another site as it is when the pencil in the settings of a site changes it', function (): void {
+    test()->actingAsAdmin();
+    $original = Address::factory()->create(['line1' => '1 Quay']);
+    $other = Site::factory()->create(['meta' => ['address_id' => $original->getKey()]]);
+    $site = Site::factory()->create(['meta' => []]);
+
+    livewire(EditSite::class, ['record' => $site->getRouteKey()])
+        ->fillForm(['meta.address_id' => $original->getKey()])
+        ->callAction(TestAction::make('editOption')->schemaComponent('meta.address_id'), data: ['line1' => '2 New Street'])
+        ->assertHasNoFormErrors()
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $own = Address::query()->whereKey(data_get($site->refresh()->meta, 'address_id'))->sole();
+
+    expect($own->line1)->toBe('2 New Street')
+        ->and($own->site_id)->toBe($site->getKey())
+        ->and($original->refresh()->line1)->toBe('1 Quay')
+        ->and(data_get($other->refresh()->meta, 'address_id'))->toBe($original->getKey())
+        ->and(Address::query()->count())->toBe(2);
+});
+
+it('opens the settings of a site whose address was deleted', function (): void {
+    test()->actingAsAdmin();
+    $address = Address::factory()->create();
+    $site = Site::factory()->create(['meta' => ['address_id' => $address->getKey()]]);
+    $address->delete();
+
+    livewire(EditSite::class, ['record' => $site->getRouteKey()])
+        ->assertSuccessful()
+        ->assertActionHidden(TestAction::make('editOption')->schemaComponent('meta.address_id'))
+        ->fillForm(['meta.address_id' => null])
+        ->call('save')
+        ->assertHasNoFormErrors();
+});

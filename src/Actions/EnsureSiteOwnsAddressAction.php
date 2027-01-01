@@ -44,12 +44,31 @@ final class EnsureSiteOwnsAddressAction
             return $address;
         }
 
-        $clone = $address->replicate();
-        $clone->site_id = $siteId;
-        $clone->save();
+        // A form that is still open sends the original's id again with every save.
+        $clone = $this->existingCopy($address, $siteId);
+
+        if (! $clone instanceof Address) {
+            $clone = $address->replicate();
+            $clone->site_id = $siteId;
+            $clone->save();
+        }
+
         $meta['address_id'] = $clone->getKey();
         $site->forceFill(['meta' => $meta])->saveQuietly();
 
         return $clone;
+    }
+
+    private function existingCopy(Address $address, int $siteId): ?Address
+    {
+        return Address::query()
+            ->where('site_id', $siteId)
+            ->where('country_id', $address->country_id)
+            ->where('line1_hash', $address->getAttribute('line1_hash'))
+            ->where('postal_code_hash', $address->getAttribute('postal_code_hash'))
+            ->orderBy('id')
+            ->get()
+            ->first(static fn (Address $copy): bool => $copy->only(['name', 'line1', 'line2', 'city', 'state', 'postal_code'])
+                === $address->only(['name', 'line1', 'line2', 'city', 'state', 'postal_code']));
     }
 }

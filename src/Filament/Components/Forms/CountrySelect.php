@@ -50,6 +50,9 @@ class CountrySelect extends Select
             )
             ->getSearchResultsUsing(
                 fn (self $component, string $search): array => ListCountryOptionsAction::run($search, $component->getOptionsLimit()),
+            )
+            ->getSelectedRecordUsing(
+                static fn (mixed $state): ?Country => is_numeric($state) ? Country::query()->find((int) $state) : null,
             );
     }
 
@@ -57,8 +60,14 @@ class CountrySelect extends Select
     {
         return $this->createOptionForm(fn (Schema $schema): Schema => CountryForm::configure($schema)
             ->model(Country::class))
+            ->createOptionUsing(static function (array $data): int {
+                Gate::authorize('create', Country::class);
+
+                return Country::query()->create($data)->id;
+            })
             ->createOptionAction(
                 fn (Action $action): Action => $action
+                    ->visible(static fn (): bool => Gate::allows('create', Country::class))
                     ->modalHeading(__('capell-address::form.country'))
                     ->model(Country::class)
                     ->successNotificationTitle(
@@ -81,8 +90,18 @@ class CountrySelect extends Select
             return $record?->attributesToArray() ?? [];
         })
             ->editOptionForm(fn (Schema $schema): Schema => CountryForm::configure($schema))
+            ->updateOptionUsing(static function (array $data, Schema $schema): void {
+                $record = $schema->getRecord();
+
+                if ($record instanceof Country) {
+                    Gate::authorize('update', $record);
+
+                    $record->update($data);
+                }
+            })
             ->editOptionAction(
                 fn (Action $action): Action => $action
+                    ->hidden(static fn (): bool => Gate::denies('update', new Country))
                     ->modalHeading(__('capell-address::form.country'))
                     ->model(Country::class)
                     ->successNotificationTitle(

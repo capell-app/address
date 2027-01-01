@@ -22,13 +22,16 @@ use Capell\Address\Manifest\AddressMigrationsContribution;
 use Capell\Address\Manifest\AddressModelsContribution;
 use Capell\Address\Manifest\AddressResourceContribution;
 use Capell\Address\Manifest\AddressSiteSchemaExtenderContribution;
+use Capell\Address\Manifest\ContactDetailsWidgetContribution;
 use Capell\Address\Manifest\CountryResourceContribution;
 use Capell\Address\Models\Address;
 use Capell\Address\Models\Country;
+use Capell\Address\Widget\ContactDetailsWidget;
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Contracts\Extensions\ExtensionContribution;
 use Capell\Core\Contracts\Extensions\RegistersExtensionAdminResource;
 use Capell\Core\Contracts\Extensions\RegistersExtensionAsset;
+use Capell\Core\Contracts\Extensions\RegistersExtensionContentWidget;
 use Capell\Core\Contracts\Extensions\RunsExtensionMigration;
 use Capell\Core\Support\Manifest\ManifestValidator;
 use Illuminate\Support\Facades\File;
@@ -92,6 +95,11 @@ describe('address capell.json manifest', function (): void {
 
         expect($contributions)
             ->toContain([
+                'type' => 'content-widget',
+                'class' => ContactDetailsWidgetContribution::class,
+                'key' => ContactDetailsWidget::KEY,
+            ])
+            ->toContain([
                 'type' => 'admin-resource',
                 'label' => 'Addresses',
                 'class' => AddressResourceContribution::class,
@@ -141,6 +149,7 @@ describe('address capell.json manifest', function (): void {
                     '2026_05_10_190839_01_create_countries_table',
                     '2026_05_10_190839_02_create_addresses_table',
                     '2026_07_12_000001_add_address_ownership_and_encrypt_meta',
+                    '2026_12_30_000010_index_the_columns_address_looks_up',
                 ],
             ])
             ->toContain([
@@ -169,6 +178,7 @@ describe('address capell.json manifest', function (): void {
             ]);
 
         expect(class_implements(AddressResourceContribution::class))->toContain(RegistersExtensionAdminResource::class)
+            ->and(class_implements(ContactDetailsWidgetContribution::class))->toContain(RegistersExtensionContentWidget::class)
             ->and(class_implements(CountryResourceContribution::class))->toContain(RegistersExtensionAdminResource::class)
             ->and(class_implements(AddressAdminAssetsContribution::class))->toContain(RegistersExtensionAsset::class)
             ->and(class_implements(AddressMigrationsContribution::class))->toContain(RunsExtensionMigration::class)

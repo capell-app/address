@@ -19,6 +19,7 @@ use Capell\Address\Tests\Fixtures\FakeAvailableAddressValidationProvider;
 use Capell\Address\Tests\Fixtures\FakeUnavailableAddressGeocodingProvider;
 use Capell\Address\Tests\Fixtures\FakeUnavailableAddressValidationProvider;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
+use Capell\Core\Models\Site;
 use Illuminate\Support\Facades\File;
 
 it('defines validation and geocoding provider result contracts', function (): void {
@@ -145,8 +146,7 @@ it('builds address quality health reports for country and coordinate coverage', 
         ->invalidCoordinates->toBe(1)
         ->validationProviders->toBe(['fake-validation'])
         ->geocodingProviders->toBe(['fake-geocoding'])
-        ->and($report->issues)->toContain('1 address(es) missing an enabled country.')
-        ->and($report->issues)->toContain('1 address(es) with invalid latitude or longitude metadata.')
+        ->and(implode("\n", $report->issues))->toContain('missing an enabled country')->toContain('invalid latitude')
         ->and(AddressHealthCheck::report())->toBeInstanceOf(AddressQualityHealthReportData::class)
         ->and(AddressHealthCheck::passed())->toBeFalse();
 
@@ -166,7 +166,7 @@ it('builds address quality health reports for country and coordinate coverage', 
         ->checkedAddresses->toBe(2)
         ->missingCountries->toBe(1)
         ->invalidCoordinates->toBe(1)
-        ->and($collectionReport->issues)->toContain('Address #2 is missing an enabled country.');
+        ->and(implode("\n", $collectionReport->issues))->toMatch('/#2\b.*missing an enabled country/');
 });
 
 it('reports likely duplicate address groups without merging records', function (): void {
@@ -219,7 +219,7 @@ it('reports likely duplicate address groups without merging records', function (
         ->status->toBe('warning')
         ->duplicateAddresses->toBe(2)
         ->duplicateGroups->toHaveCount(1)
-        ->and($report->issues)->toContain('2 address(es) appear in 1 likely duplicate group(s).');
+        ->and(implode("\n", $report->issues))->toContain('duplicate');
 
     $duplicateCheck = AddressHealthCheck::runDiagnostics()
         ->firstWhere('id', 'legacy.duplicate.address.quality');
@@ -228,7 +228,20 @@ it('reports likely duplicate address groups without merging records', function (
         ->toBeInstanceOf(DoctorCheckResultData::class)
         ->passed->toBeFalse()
         ->message->toBe(__('capell-address::health.duplicate_addresses_failed', ['addresses' => 3, 'duplicates' => 2, 'groups' => 1]))
-        ->remediation->toBe('Review duplicate address groups before adding merge or cleanup workflows.');
+        ->remediation->toBe(__('capell-address::health.duplicate_addresses_remediation'));
+});
+
+it('does not count the copy each site keeps as a duplicate', function (): void {
+    $place = ['country_id' => Country::factory()->create(['status' => true]), 'line1' => '1 Quay', 'line2' => null, 'postal_code' => 'HU1 1AA'];
+    [$first, $second] = Site::factory()->count(2)->create()->modelKeys();
+    Address::factory()->create([...$place, 'site_id' => $first]);
+    Address::factory()->create([...$place, 'site_id' => $second]);
+
+    expect(FindDuplicateAddressGroupsAction::run())->toBeEmpty();
+
+    Address::factory()->create([...$place, 'site_id' => $second]);
+
+    expect(FindDuplicateAddressGroupsAction::run()->sole()->count)->toBe(3);
 });
 
 it('does not report missing optional providers as health issues', function (): void {

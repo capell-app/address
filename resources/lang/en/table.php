@@ -10,5 +10,6 @@ return [
     'countries_empty' => 'No countries found',
     'iso_code' => 'ISO code',
     'postal_code' => 'Postal code',
+    'sites' => 'Sites',
     'total_addresses' => 'Addresses',
 ];

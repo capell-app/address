@@ -10,6 +10,7 @@ use Capell\Address\Actions\GetAddressSelectRecordAction;
 use Capell\Address\Actions\ListAddressOptionsAction;
 use Capell\Address\Filament\Resources\Addresses\Schemas\AddressForm;
 use Capell\Address\Models\Address;
+use Capell\Core\Models\Site;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
@@ -35,7 +36,7 @@ class AddressSelect extends Select
                 ),
             )
             ->getSelectedRecordUsing(
-                fn (int $state): Address => GetAddressSelectRecordAction::run($state),
+                fn (int $state): ?Address => GetAddressSelectRecordAction::run($state),
             )
             ->getOptionLabelUsing(
                 fn (?string $value): ?string => GetAddressNameAction::run($value),
@@ -51,8 +52,14 @@ class AddressSelect extends Select
     public function withCreateForm(): self
     {
         return $this->createOptionForm(fn (Schema $schema): Schema => AddressForm::configure($schema))
+            ->createOptionUsing(static function (array $data): int {
+                Gate::authorize('create', Address::class);
+
+                return Address::query()->create($data)->id;
+            })
             ->createOptionAction(
                 fn (Action $action): Action => $action
+                    ->visible(static fn (): bool => Gate::allows('create', Address::class))
                     ->modalHeading(__('capell-address::generic.address'))
                     ->model(Address::class)
                     ->successNotificationTitle(
@@ -72,21 +79,29 @@ class AddressSelect extends Select
             return $record?->attributesToArray() ?? [];
         })
             ->editOptionForm(fn (Schema $schema): Schema => AddressForm::configure($schema))
-            ->updateOptionUsing(static function (array $data, Schema $schema): ?int {
-                $record = $schema->getRecord();
+            ->updateOptionUsing(static function (Select $component, array $data, Schema $schema): ?int {
+                $address = $schema->getRecord();
 
-                if ($record instanceof Address) {
-                    Gate::authorize('update', $record);
-
-                    $key = CloneSharedAddressForMutationAction::run($record, $data)->getKey();
-
-                    return is_int($key) ? $key : null;
+                if (! $address instanceof Address) {
+                    return null;
                 }
 
-                return null;
+                Gate::authorize('update', $address);
+
+                // An address no site owns yet is claimed when the site itself is saved.
+                $site = $address->site_id === null ? null : $component->getRecord();
+                $changed = CloneSharedAddressForMutationAction::run($address, $data, $site instanceof Site ? $site->id : null);
+
+                // The change went into a copy for this site, so the field has to follow it.
+                if ($changed->id !== $address->id) {
+                    $component->state($changed->id);
+                }
+
+                return $changed->id;
             })
             ->editOptionAction(
                 fn (Action $action): Action => $action
+                    ->hidden(static fn (Select $component): bool => ! $component->getSelectedRecord() instanceof Address)
                     ->modalHeading(__('capell-address::generic.address'))
                     ->modalWidth(Width::ScreenMedium)
                     ->model(Address::class)

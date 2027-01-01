@@ -61,12 +61,10 @@ class DefaultAddressConfigurator implements ConfiguratorInterface
                 ->required(),
             TextInput::make('state')
                 ->label(__('capell-address::form.state'))
-                ->maxLength(32)
-                ->required(),
+                ->maxLength(32),
             TextInput::make('postal_code')
                 ->label(__('capell-address::form.postal_code'))
-                ->maxLength(16)
-                ->required(),
+                ->maxLength(16),
             CountrySelect::make('country_id')
                 ->when(
                     $configurator->isCreating(),
@@ -74,7 +72,7 @@ class DefaultAddressConfigurator implements ConfiguratorInterface
                     fn (CountrySelect $component): CountrySelect => $component->withEditForm(),
                 ),
             Grid::make()
-                ->columnSpan(1)
+                ->columnSpanFull()
                 ->schema([
                     DefaultToggle::make('default'),
                     StatusToggle::make('status'),

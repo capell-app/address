@@ -15,9 +15,9 @@ return [
     'data_quality_remediation' => 'Prüfen Sie Adressdatensätze mit fehlenden Ländern oder ungültigen Breiten-/Längengrad-Metadaten.',
     'duplicate_addresses_label' => 'Adresse: Adressduplikate geprüft',
     'duplicate_addresses_missing_tables' => 'Die Qualität bei Adressduplikaten konnte nicht geprüft werden, da Speichertabellen fehlen.',
-    'duplicate_addresses_passed' => 'Geprüfte Adressen: :addresses. Es wurden keine wahrscheinlichen Duplikatgruppen gefunden.',
-    'duplicate_addresses_failed' => 'Geprüfte Adressen: :addresses. Adressen in wahrscheinlichen Duplikatgruppen: :duplicates, verteilt auf :groups Gruppen.',
-    'duplicate_addresses_remediation' => 'Prüfen Sie die Gruppen doppelter Adressen, bevor Sie Workflows zum Zusammenführen oder Bereinigen hinzufügen.',
+    'duplicate_addresses_passed' => 'Geprüfte Adressen: :addresses. Keine steht für dieselbe Website doppelt in der Liste.',
+    'duplicate_addresses_failed' => 'Geprüfte Adressen: :addresses. Orte, die mehrfach in der Liste stehen: :groups, zusammen :duplicates Adressen. Die Kopie, die jede Website behält, zählt nicht.',
+    'duplicate_addresses_remediation' => 'Öffnen Sie die Adressliste, behalten Sie für jeden Ort eine Adresse und löschen Sie die anderen.',
     'providers_label' => 'Adresse: optionale Adressdienste erkannt',
     'providers_message' => 'Erkannte Validierungsdienste: :validation. Erkannte Koordinatendienste: :geocoding. Konfigurieren Sie einen Adressdienst nur, wenn Ihre Website ihn benötigt.',
 ];

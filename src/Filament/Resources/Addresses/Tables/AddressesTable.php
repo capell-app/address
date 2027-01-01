@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Address\Filament\Resources\Addresses\Tables;
 
+use Capell\Address\Actions\FindAddressIdsAction;
 use Capell\Address\Actions\ReplicateAddressRecordAction;
 use Capell\Address\Filament\Resources\Addresses\Schemas\AddressForm;
 use Capell\Address\Models\Address;
@@ -47,7 +48,7 @@ class AddressesTable implements TableConfigurator
                         ->hidden(fn (Address $record): bool => $record->trashed()),
                     DeleteAction::make('delete')
                         ->modalHeading(__('capell-address::address.delete_modal.heading'))
-                        ->modalDescription(__('capell-address::address.delete_modal.description')),
+                        ->modalDescription(static fn (Address $record): string => self::deleteDescription($record)),
                 ])
                     ->color('gray'),
             ])
@@ -60,10 +61,13 @@ class AddressesTable implements TableConfigurator
             ])
             ->toolbarActions([
                 DeleteBulkAction::make('delete')
+                    ->authorizeIndividualRecords('delete')
                     ->modalHeading(__('capell-address::address.delete_bulk_modal.heading'))
                     ->modalDescription(__('capell-address::address.delete_bulk_modal.description')),
-                RestoreBulkAction::make('restore'),
+                RestoreBulkAction::make('restore')
+                    ->authorizeIndividualRecords('restore'),
                 ForceDeleteBulkAction::make('forceDelete')
+                    ->authorizeIndividualRecords('forceDelete')
                     ->modalHeading(__('capell-address::address.force_delete_bulk_modal.heading'))
                     ->modalDescription(__('capell-address::address.force_delete_bulk_modal.description')),
             ]);
@@ -77,14 +81,23 @@ class AddressesTable implements TableConfigurator
         return [
             IdentifierColumn::make('id'),
             NameColumn::make('name')
-                ->defaultBadge(),
+                ->defaultBadge()
+                ->sortable(false)
+                ->searchable(query: static fn (Builder $query, string $search): Builder => $query->whereKey(FindAddressIdsAction::run($search))),
             TextColumn::make('address')
+                ->label(__('capell-address::generic.address'))
                 ->getStateUsing(fn (Address $record): string => $record->full_address)
                 ->wrap(),
+            TextColumn::make('sites_count')
+                ->label(__('capell-address::table.sites'))
+                // Each site keeps its own copy of an address, so its name is what tells two copies apart.
+                ->formatStateUsing(static fn (Address $record): string => $record->sites_count === 1 && filled($record->sites_min_name)
+                    ? $record->sites_min_name
+                    : (string) $record->sites_count),
             StatusIconColumn::make('status'),
             TextColumn::make('city')
                 ->label(__('capell-address::table.city'))
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('postal_code')
                 ->label(__('capell-address::table.postal_code'))
                 ->toggleable(isToggledHiddenByDefault: true),
@@ -96,5 +109,15 @@ class AddressesTable implements TableConfigurator
             DateColumn::make('updated_at'),
             DateColumn::make('deleted_at'),
         ];
+    }
+
+    private static function deleteDescription(Address $address): string
+    {
+        $description = (string) __('capell-address::address.delete_modal.description');
+        $sites = $address->sites()->orderBy('name')->pluck('name')->filter()->implode(', ');
+
+        return $sites === ''
+            ? $description
+            : __('capell-address::address.delete_modal.used_by', ['sites' => $sites]) . ' ' . $description;
     }
 }

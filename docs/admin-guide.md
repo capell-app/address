@@ -34,9 +34,9 @@ This guide is for admins who keep the shared list of countries and postal addres
 1. Go to **Settings > Addresses > All addresses** and start a new address.
 2. Give it a **Name** so you can recognise it later.
 3. Fill in **Address Line 1** and, if needed, **Address Line 2**.
-4. Add the **City**, **State**, and **Postal Code**.
+4. Add the **City**. Fill in **State, county or region** and **Postal Code** if the address has them.
 5. Choose the **Country** from the picker.
-6. Save the address. It can now be selected anywhere that asks for an address.
+6. Save the address. You can now choose it in the settings of a site.
 
 ![An administrator creates a structured address with country, street, city, region, and postal fields.](screenshots/create-edit-address-form.png)
 
@@ -44,9 +44,17 @@ This guide is for admins who keep the shared list of countries and postal addres
 
 1. Open your site settings in the admin.
 2. Find the address field and choose one of your saved addresses from the **Address** picker.
-3. Save the settings. The site now uses that address. If you edit the selected address from the site picker later, the package may create a site-specific copy to avoid changing a shared or other site's address.
+3. Save the settings. The site now uses that address. If another site already had it, this site gets its own copy, so a change here never changes the other site.
 
 ![A site administrator selects reusable address data while editing site settings.](screenshots/site-settings-fields-where-address-data-is-injected.png)
+
+### How to show the address on a page
+
+1. Open the page in the admin and choose **Edit with blocks** above its content. A page that is made of blocks already has no such button.
+2. Choose **Add content block**, then **Contact details**.
+3. Type a **Heading** if you want one, such as "Visit us".
+4. Leave **Show the phone number** and **Show the email address** on, or switch them off. Both come from the site's settings, like the address.
+5. Save the page. When the address changes later, the page follows.
 
 ## Troubleshooting
 

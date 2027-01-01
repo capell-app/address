@@ -159,7 +159,12 @@ final class ImportCountriesAction
 
         throw_if($stream === false, RuntimeException::class, 'Unable to open country CSV dataset.');
 
-        $headers = fgetcsv($stream, escape: '\\');
+        // Excel puts a byte order mark before the first heading, and separates with semicolons in German.
+        $firstLine = (string) fgets($stream);
+        $separator = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+        fseek($stream, str_starts_with($firstLine, "\xEF\xBB\xBF") ? 3 : 0);
+
+        $headers = fgetcsv($stream, separator: $separator, escape: '\\');
 
         if ($headers === false) {
             fclose($stream);
@@ -173,7 +178,7 @@ final class ImportCountriesAction
         );
         $rows = [];
 
-        while (($values = fgetcsv($stream, escape: '\\')) !== false) {
+        while (($values = fgetcsv($stream, separator: $separator, escape: '\\')) !== false) {
             $row = [];
 
             foreach ($headers as $index => $header) {

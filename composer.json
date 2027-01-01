@@ -1,6 +1,6 @@
 {
     "name": "capell-app/address",
-    "description": "Shared postal addresses and countries for Capell sites, with per-site address choice, duplicate warnings and a previewed CSV country import. Admin only.",
+    "description": "Shared postal addresses and countries for Capell sites, with per-site address choice, a contact block for pages and a previewed CSV country import.",
     "keywords": [
         "capell",
         "address",
@@ -18,8 +18,8 @@
     "license": "MIT",
     "authors": [
         {
-            "name": "Howdu",
-            "email": "capell.app26@gmail.com",
+            "name": "Capell",
+            "email": "appcapello@gmail.com",
             "role": "Developer"
         }
     ],
@@ -33,6 +33,7 @@
         "capell-app/privacy-center": "<1.1.10"
     },
     "suggest": {
+        "capell-app/layout-builder": "Adds the Contact details block, which prints the address of a site on its pages.",
         "capell-app/privacy-center": "Export and erase postal addresses owned by a privacy subject."
     },
     "autoload": {

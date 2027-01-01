@@ -2,19 +2,18 @@
 
 declare(strict_types=1);
 
-use Capell\Core\Models\Theme;
 use Capell\Core\Support\Migration\MigrationFilesystemInterface;
 use Capell\Tests\Fixtures\FakeMigrationFileManager;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
 use Illuminate\Database\Migrations\Migrator;
-use Illuminate\Support\Facades\DB;
 
 afterEach(function (): void {
     Mockery::close();
 });
 
-it('runs install command and does not publish files for capell:publish-migrations', function (): void {
+// Outcome: an install makes the address tables and adds no migration file to the site's own folder
+it('runs the migrations on install and copies no migration file into the site', function (): void {
     $fakeFileManager = new FakeMigrationFileManager([
         'fileExists' => [],
         'isDir' => [],
@@ -38,18 +37,11 @@ it('runs install command and does not publish files for capell:publish-migration
 
     app()->instance(MigrationFilesystemInterface::class, $fakeFileManager);
 
-    $theme = Theme::factory()->create();
+    $this->artisan('capell:address-install')->assertExitCode(0);
 
-    $this->artisan('capell:address-install')
-        ->doesntExpectOutput('Publishing migrations')
-        ->doesntExpectOutput('Migrating')
-        ->doesntExpectOutput('Building assets')
-        ->assertExitCode(0);
-
-    // Assert no migration files are published
-    expect($fakeFileManager->calls)
-        ->not()->toContain(fn (array $call): bool => $call[0] === 'copy')
-        ->toBeArray();
+    expect(collect($fakeFileManager->calls)->contains(
+        fn (array $call): bool => $call[0] === 'copy',
+    ))->toBeFalse();
 
     // Assert migrations directory was checked
     expect(collect($fakeFileManager->calls)->contains(
@@ -60,8 +52,4 @@ it('runs install command and does not publish files for capell:publish-migration
     expect(collect($fakeFileManager->calls)->contains(
         fn (array $call): bool => $call[0] === 'makeDir',
     ))->toBeFalse();
-
-    // Assert theme exists and has expected attributes
-    $themeRow = DB::table('themes')->where('id', $theme->id)->first();
-    expect($themeRow)->not()->toBeNull();
 });

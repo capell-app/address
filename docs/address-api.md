@@ -62,7 +62,7 @@ Do not include raw API secrets, signed URLs, provider request payloads, model ID
 - `validationProviders`: keys from tagged validation providers where `isAvailable()` returns `true`.
 - `geocodingProviders`: keys from tagged geocoding providers where `isAvailable()` returns `true`.
 
-Provider absence is not a health failure. Address health fails for data quality problems such as missing enabled countries or invalid coordinates, and warns for likely duplicate address groups. Optional providers make the report more informative without becoming a required dependency.
+Provider absence is not a health failure. Address health fails for data quality problems such as missing enabled countries or invalid coordinates, and warns when an address is in the list twice for the same site. Optional providers make the report more informative without becoming a required dependency.
 
 ## Geocoding Normalisation
 

@@ -83,6 +83,20 @@ it('claims an unowned address and clones it when another site attaches it', func
         ->and(data_get($secondSite->refresh()->meta, 'address_id'))->toBe($secondAddress?->getKey());
 });
 
+it('makes one copy for a site however often its open form is saved', function (): void {
+    $address = Address::factory()->create(['site_id' => Site::factory()->create()->getKey()]);
+    $site = Site::factory()->create();
+
+    foreach (range(1, 2) as $save) {
+        $site->forceFill(['meta' => ['address_id' => $address->getKey()]])->saveQuietly();
+        EnsureSiteOwnsAddressAction::run($site);
+    }
+
+    $copy = Address::query()->where('site_id', $site->getKey())->sole();
+
+    expect(data_get($site->refresh()->meta, 'address_id'))->toBe($copy->getKey());
+});
+
 it('exports retained soft-deleted addresses and permanently erases every owned address', function (): void {
     $site = Site::factory()->create();
     $deleted = Address::factory()->create(['site_id' => $site->getKey(), 'line1' => 'Retained private street']);

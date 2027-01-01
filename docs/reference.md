@@ -6,7 +6,7 @@ Developer reference for `capell-app/address`. Start with the [README](../README.
 
 ## Package Details
 
-Address is an **Available** Capell package in the **Capell Essentials** product group. It ships as `capell-app/address` and extends these surfaces: admin.
+Address is an **Available** Capell package in the **Capell Essentials** product group. It ships as `capell-app/address` and extends these surfaces: admin, frontend.
 
 - Status: Available
 - Tier: free
@@ -32,6 +32,7 @@ Address is an **Available** Capell package in the **Capell Essentials** product 
 - `packages/address/database/migrations/2026_05_10_190839_01_create_countries_table.php`
 - `packages/address/database/migrations/2026_05_10_190839_02_create_addresses_table.php`
 - `packages/address/database/migrations/2026_07_12_000001_add_address_ownership_and_encrypt_meta.php`
+- `packages/address/database/migrations/2026_12_30_000010_index_the_columns_address_looks_up.php`
 
 ### Models
 
@@ -73,9 +74,11 @@ Address is an **Available** Capell package in the **Capell Essentials** product 
 - `BuildAddressPrivacyExportAction`
 - `BuildAddressQualityHealthReportAction`
 - `BuildGeocodingHttpClientAction`
+- `BuildPostalAddressLinesAction`
 - `CloneSharedAddressForMutationAction`
 - `EnsureSiteOwnsAddressAction`
 - `EraseAddressPrivacyDataAction`
+- `FindAddressIdsAction`
 - `FindDuplicateAddressGroupsAction`
 - `GetAddressNameAction`
 - `GetAddressSelectRecordAction`
@@ -133,6 +136,7 @@ Address is an **Available** Capell package in the **Capell Essentials** product 
 - `asset: Capell\Address\Manifest\AddressAdminAssetsContribution`
 - `configurator: Capell\Address\Manifest\AddressConfiguratorsContribution`
 - `console-command: Capell\Address\Manifest\AddressConsoleCommandsContribution`
+- `content-widget: Capell\Address\Manifest\ContactDetailsWidgetContribution`
 - `health-check: Capell\Address\Health\AddressHealthCheck`
 - `migration: Capell\Address\Manifest\AddressMigrationsContribution`
 - `model: Capell\Address\Manifest\AddressModelsContribution`
@@ -145,6 +149,11 @@ Address is an **Available** Capell package in the **Capell Essentials** product 
 ### Blade views
 
 - `packages/address/resources/views/components/flag-icon.blade.php`
+- `packages/address/resources/views/widget/contact-details.blade.php`
+
+### Cache tags
+
+- `address`
 
 
 ## Data Model
@@ -152,7 +161,7 @@ Address is an **Available** Capell package in the **Capell Essentials** product 
 - Required tables: `countries`, `addresses`.
 - Models: `Address`, `Country`.
 - Core record references in migrations: `sites via site_id`, `languages via language_id`.
-- Migration files: `2026_05_10_190839_01_create_countries_table.php`, `2026_05_10_190839_02_create_addresses_table.php`, `2026_07_12_000001_add_address_ownership_and_encrypt_meta.php`.
+- Migration files: `2026_05_10_190839_01_create_countries_table.php`, `2026_05_10_190839_02_create_addresses_table.php`, `2026_07_12_000001_add_address_ownership_and_encrypt_meta.php`, `2026_12_30_000010_index_the_columns_address_looks_up.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare null-on-delete relationships; no timed pruning or retention schedule is declared in `capell.json`.
 

@@ -11,6 +11,9 @@ use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
+ * Finds addresses that are in the list more than once. Each site keeps a copy of its own, so the same place once
+ * per site is not a duplicate.
+ *
  * @method static Collection<int, DuplicateAddressGroupData> run(iterable<int, Address>|null $addresses = null)
  */
 final class FindDuplicateAddressGroupsAction
@@ -31,7 +34,8 @@ final class FindDuplicateAddressGroupsAction
          *     postalCode: string,
          *     line1: string,
          *     line2: string|null,
-         *     addressIds: list<int>
+         *     addressIds: list<int>,
+         *     siteIds: list<int>
          * }> $groups
          */
         $groups = [];
@@ -47,6 +51,7 @@ final class FindDuplicateAddressGroupsAction
                     'line1' => $address->line1 ?? '',
                     'line2' => $address->line2,
                     'addressIds' => [],
+                    'siteIds' => [],
                 ];
             }
 
@@ -55,12 +60,16 @@ final class FindDuplicateAddressGroupsAction
 
                 if (is_numeric($addressId)) {
                     $groups[$key]['addressIds'][] = (int) $addressId;
+
+                    if ($address->site_id !== null) {
+                        $groups[$key]['siteIds'][] = $address->site_id;
+                    }
                 }
             }
         }
 
         return collect($groups)
-            ->filter(static fn (array $group): bool => count($group['addressIds']) > 1)
+            ->filter(static fn (array $group): bool => count($group['addressIds']) > max(1, count(array_unique($group['siteIds']))))
             ->map(static fn (array $group): DuplicateAddressGroupData => new DuplicateAddressGroupData(
                 key: $group['key'],
                 countryId: $group['countryId'],
@@ -86,7 +95,7 @@ final class FindDuplicateAddressGroupsAction
         }
 
         return Address::query()
-            ->select(['id', 'country_id', 'line1', 'line2', 'postal_code'])
+            ->select(['id', 'site_id', 'country_id', 'line1', 'line2', 'postal_code'])
             ->cursor();
     }
 

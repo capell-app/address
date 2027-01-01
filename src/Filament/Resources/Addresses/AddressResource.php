@@ -41,6 +41,9 @@ class AddressResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    /** Names are stored encrypted, so the database cannot search them; the list has a search of its own. */
+    protected static bool $isGloballySearchable = false;
+
     protected static string $formConfigurator = AddressForm::class;
 
     protected static string $tableConfigurator = AddressesTable::class;
@@ -92,13 +95,6 @@ class AddressResource extends Resource
     }
 
     #[Override]
-    public static function canGloballySearch(): bool
-    {
-        return CapellCore::getPackage(AddressServiceProvider::$packageName)->isInstalled()
-            && parent::canGloballySearch();
-    }
-
-    #[Override]
     public static function getEloquentQuery(): Builder
     {
         /** @var Builder<Address> $query */
@@ -111,6 +107,7 @@ class AddressResource extends Resource
                 'editor',
             ])
             ->withCount(['sites'])
+            ->withMin('sites', 'name')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
